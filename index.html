@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindAR Car Test</title>
+
+  <!-- Three.js (نسخه UMD پایدار) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+
+  <!-- GLTFLoader -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/examples/js/loaders/GLTFLoader.js"></script>
+
+  <!-- MindAR UMD -->
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"></script>
+</head>
+<body style="margin: 0; overflow: hidden;">
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const mindarThree = new window.MINDAR.IMAGE.MindARThree({
+        container: document.body,
+        imageTargetSrc: "./targets.mind"
+      });
+
+      const { renderer, scene, camera } = mindarThree;
+
+      // Anchor
+      const anchor = mindarThree.addAnchor(0);
+
+      // Loader
+      const loader = new THREE.GLTFLoader();
+
+      // مدل اول
+      loader.load("./model.glb", (gltf) => {
+        anchor.group.add(gltf.scene);
+      });
+
+      // مدل ماشین
+      loader.load("./car.glb", (gltf) => {
+        gltf.scene.position.set(0, 0, -0.5); // کمی جابه‌جاش کردم
+        gltf.scene.scale.set(0.5, 0.5, 0.5);
+        anchor.group.add(gltf.scene);
+      });
+
+      await mindarThree.start();
+      renderer.setAnimationLoop(() => {
+        renderer.render(scene, camera);
+      });
+    });
+  </script>
+</body>
+</html>
